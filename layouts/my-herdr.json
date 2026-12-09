@@ -216,6 +216,12 @@
       "label": "Fold worktrees",
       "description": "Let a checkout fold its worktree spaces behind a chevron with their count.",
       "default": true
+    },
+    "git_counts": {
+      "kind": "switch",
+      "label": "Ahead/behind in spaces",
+      "description": "Show \u2191/\u2193 commit counts after a space's name. The terminal already shows them.",
+      "default": false
     }
   },
   "type": "row",
