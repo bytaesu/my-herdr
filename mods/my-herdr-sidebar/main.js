@@ -136,6 +136,9 @@ export default class SheetSide extends View {
       `Sort agents: ${grouped ? "Grouped by space" : "Priority"}`,
       () => openOverlay({ mod: "agents", kind: "popup", width: 200, height: 140, props: { sortMenu: true } }));
     return v_flex().size_full().min_h(0).text_size(13)
+      .on_window_mouse_move((e, cx) => {
+        if (e.pressed_button !== "left") this.agents.pins.cancel(cx);
+      })
       .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(6).child(sort)))
       .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
         .tooltip("Older versions and agents inside tmux may not report it.")

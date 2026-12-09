@@ -222,6 +222,12 @@
       "label": "Ahead/behind in spaces",
       "description": "Show \u2191/\u2193 commit counts after a space's name. The terminal already shows them.",
       "default": false
+    },
+    "drag_pinned": {
+      "kind": "switch",
+      "label": "Drag pinned agents",
+      "description": "Order pinned agents by dragging. Off: they follow the list's order.",
+      "default": true
     }
   },
   "type": "row",
