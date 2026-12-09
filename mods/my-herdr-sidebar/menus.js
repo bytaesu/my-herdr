@@ -119,8 +119,9 @@ export class SidebarMenu {
     } });
     const worktree = (label, action) => ({ label, icon: "git-branch", action: () => {
       closeOverlay(props().overlay);
-      openOverlay({ mod: "worktree", kind: "dialog",
-        ...(action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 }),
+      // New worktree gets my-herdr-worktree's "Branch from" choice; Open and Remove stay shipped.
+      openOverlay({ mod: action === "new" ? "my-herdr-worktree" : "worktree", kind: "dialog",
+        ...(action === "open" ? { width: 560, height: 480 } : action === "new" ? { width: 460, height: 330 } : { width: 440, height: 260 }),
         props: { space: id, action } });
     } });
     return [

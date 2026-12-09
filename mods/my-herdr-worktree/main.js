@@ -5,6 +5,7 @@
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar } from "gpui-base";
 import { run, props, closeOverlay, theme, spaces, panes, terminals, exec, home, appHome, readTextFile } from "herdr";
+import { bases, branchFrom, pickBase } from "./features/branch-from.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 function place(s, all = panes()) {
@@ -134,6 +135,7 @@ async function repoOf(folder, on) {
 export default class Worktree extends View {
   init(_props, cx) {
     this.on = this.space()?.machine;
+    this.pick = 0;
     this.userHome = this.on ? null : home();
     this.opening = props()?.action === "open";
     this.text = props()?.branch ?? "";
@@ -171,6 +173,7 @@ export default class Worktree extends View {
           this.unpushed = (await submodules(repo.top, this.on)).unpushed;
         }
         if (repo && this.opening) this.list = await checkouts(repo, this.on);
+        if (repo && !this.opening && props().action !== "remove") this.bases = await bases(repo, (dir, args) => git(dir, args, this.on));
         this.repo = repo;
         cx.notify();
         // The list (and with it the filter input) only mounts once loading is
@@ -216,7 +219,7 @@ export default class Worktree extends View {
     const path = `${this.root}/${this.repo.name}/${slug(branch)}`;
     const exists = (await git(this.repo.main, ["show-ref", "--verify", "--quiet", `refs/heads/${branch}`], this.on)).ok;
     const add = exists ? ["worktree", "add", path, branch] : ["worktree", "add", "-b", branch, path, "HEAD"];
-    const r = await git(this.repo.top, add, this.on, 600_000);
+    const r = await git(this.bases[this.pick].dir, add, this.on, 600_000);
     if (!r.ok) return r.err || "git worktree add failed.";
     const p = props();
     // Leave spaces unnamed so they follow the checkout folder and nest under the repo.
@@ -284,6 +287,7 @@ export default class Worktree extends View {
       return cx.notify();
     }
     if (e.key === "enter" && props()?.action === "remove") return this.go(cx);
+    pickBase(this, e, cx);
   }
 
   renderOpen(t) {
@@ -369,7 +373,7 @@ export default class Worktree extends View {
             ? !r.linked
               ? "This is the repository's main checkout, not a worktree."
               : `Closes the space and deletes ${tilde(r.top, this.userHome)}. The branch stays.`
-            : `A new space on a checkout in ${tilde(this.root, this.userHome)}/${r.name}/. A branch that exists is checked out; a new one starts from here.`;
+            : `Checked out in ${tilde(this.root, this.userHome)}/${r.name}/ and opened as a new space.`;
     const blocked = !r || (remove && !r.linked);
     return v_flex()
       .id("worktree")
@@ -397,6 +401,7 @@ export default class Worktree extends View {
             .text_color(t.foreground),
         ),
       )
+      .when(!remove && !blocked && Boolean(this.bases), (el) => el.child(branchFrom(t, this)))
       .when(Boolean(this.error), (el) => el.child(div().text_color(t.blocked).child(this.error)))
       .child(div().flex_1())
       .child(
@@ -406,7 +411,7 @@ export default class Worktree extends View {
           .text_color(t.dim)
           .gap(6)
           .when(this.busy, (el) => el.child(div().frames(["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"], 90)))
-          .child(this.busy ? "working…" : blocked ? "esc close" : remove ? "↵ remove · esc cancel" : "↵ create · esc cancel"),
+          .child(this.busy ? "working…" : blocked ? "esc close" : remove ? "↵ remove · esc cancel" : this.bases?.length > 1 ? "↑↓ branch from · ↵ create · esc cancel" : "↵ create · esc cancel"),
       );
   }
 }
