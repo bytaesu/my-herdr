@@ -1,0 +1,6 @@
+{
+  "programs": {
+    "claude": { "icon": "my-herdr-icons/claude.svg", "tint": false },
+    "codex": { "icon": "my-herdr-icons/codex.svg", "tint": true }
+  }
+}
