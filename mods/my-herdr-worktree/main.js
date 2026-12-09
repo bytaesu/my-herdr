@@ -4,7 +4,8 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Scrollbar } from "gpui-base";
-import { run, props, closeOverlay, theme, spaces, panes, terminals, exec, home, appHome, readTextFile } from "herdr";
+import { run, closeOverlay, theme, spaces, panes, terminals, exec, home, appHome, readTextFile } from "herdr";
+import { props } from "./features/shortcut-props.js";
 import { bases, branchFrom, pickBase } from "./features/branch-from.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
