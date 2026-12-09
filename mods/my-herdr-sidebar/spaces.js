@@ -8,6 +8,7 @@ import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions } from "herdr";
 import { statusDots, statusDot } from "./features/status-dot.js";
+import { loadFolds, foldWorktrees, foldToggle } from "./features/worktree-fold.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -131,6 +132,7 @@ export class SpaceList {
       for (const state of Object.values(this.reconnecting)) state.busy = false;
     } catch { this.reconnecting = {}; }
     try { this.folded = new Set(JSON.parse(localStorage.getItem("machines.folded") ?? "[]")); } catch { this.folded = new Set(); }
+    this.repoFolds = loadFolds();
     if (checking()) return;
     this.refreshMachines(cx);
     cx.timer.every(15000, cx => { if (window()?.visible) this.refreshMachines(cx); });
@@ -411,7 +413,7 @@ export class SpaceList {
 
   // The rows, under a header per machine once one isn't this computer.
   grouped(t, collapsed, sp, ms, colors) {
-    const rows = this.ordered(sp, ms);
+    const rows = foldWorktrees(this.ordered(sp, ms), this.repoFolds);
     const fromIndex = this.pressed === null ? -1 : sp.findIndex(s => s.id === this.pressed);
     const draw = r => {
       const fill = markFill(t, colors[r.w.id]);
@@ -525,7 +527,8 @@ export class SpaceList {
       .when(g.behind > 0, (el) => el.child(div().flex_none().child(`\u2193${g.behind}`)));
   }
 
-  row({ w, i, g, tree }, t, fill, fromIndex, sp) {
+  row(r, t, fill, fromIndex, sp) {
+    const { w, i, g, tree } = r;
     const on = w.active;
     const emoji = EMOJI.exec(w.name)?.[0];
     const letters = lettersOn();
@@ -580,6 +583,7 @@ export class SpaceList {
             .child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(fill))))
           .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(on ? t.foreground : t.muted).child(emoji && !tree ? w.name.slice(emoji.length).trimStart() : w.name))
           .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1())
+          .when(Boolean(r.kids?.length), el => el.child(foldToggle(t, r, this.repoFolds, this.persist)))
           .when(statusDots(), el => el.child(statusDot(t, w.status))),
       );
   }

@@ -210,6 +210,12 @@
       "label": "Status in the open list",
       "description": "Show each space's agent status as a dot in the open sidebar, not only on the folded rail.",
       "default": true
+    },
+    "fold_worktrees": {
+      "kind": "switch",
+      "label": "Fold worktrees",
+      "description": "Let a checkout fold its worktree spaces behind a chevron with their count.",
+      "default": true
     }
   },
   "type": "row",
