@@ -457,8 +457,8 @@
   ],
   "background": "chrome",
   "terminal_padding": [
-    6,
-    18
+    12,
+    3
   ],
   "titlebar": "none",
   "traffic_lights": [
