@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "categories": {
+    "correctness": "error",
+  },
+  "rules": {},
+  "env": {
+    "builtin": true,
+  },
+  "ignorePatterns": [
+    // Herdr's shipped originals, kept as the merge base.
+    "upstream/**",
+    // Each mod's Herdr files, carrying only our hook lines. Our code is in features/.
+    "mods/*/*.js",
+  ],
+}

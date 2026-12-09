@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "ignorePatterns": [
+    // Herdr's shipped originals, kept as the merge base.
+    "upstream/",
+    // Our layout is Herdr's main.json with a few fields changed.
+    "layouts/",
+    // Each mod's Herdr files, carrying only our hook lines. Our code is in features/.
+    "mods/*/*.js",
+    "mods/*/mod.json",
+  ],
+}

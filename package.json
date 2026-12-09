@@ -1,0 +1,14 @@
+{
+  "name": "my-herdr",
+  "private": true,
+  "description": "Taesu's opinionated Herdr setup",
+  "scripts": {
+    "fmt": "oxfmt",
+    "lint": "oxlint"
+  },
+  "devDependencies": {
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0"
+  },
+  "packageManager": "pnpm@12.26.0"
+}
