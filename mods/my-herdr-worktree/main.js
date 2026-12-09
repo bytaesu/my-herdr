@@ -7,6 +7,7 @@ import { v_flex, h_flex, InputState, Input, Scrollbar } from "gpui-base";
 import { run, closeOverlay, theme, spaces, panes, terminals, exec, home, appHome, readTextFile } from "herdr";
 import { props } from "./features/shortcut-props.js";
 import { bases, branchFrom, pickBase } from "./features/branch-from.js";
+import { englishGit } from "./features/english-git.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 function place(s, all = panes()) {
@@ -75,7 +76,7 @@ function spaceOf(path, all, on, spaceList, paneList) {
 }
 
 async function git(cwd, args, on, timeout) {
-  const r = await exec("git", args, { cwd, on, ...(timeout === undefined ? {} : { timeout }) });
+  const r = await exec(...englishGit(args, on), { cwd, on, ...(timeout === undefined ? {} : { timeout }) });
   return { ok: r.code === 0, out: (r.stdout ?? "").trim(), err: (r.stderr ?? r.stdout ?? "").trim() };
 }
 
