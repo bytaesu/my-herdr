@@ -3,6 +3,7 @@ import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
 import { closeOverlay, exec, keys, machines, openOverlay, panes, props, run, setShared, shared, spaces, window } from "herdr";
 import { coreMachines, DEFAULT_COLOR, PALETTE, markFill, place } from "./spaces.js";
+import { PALETTE_COLUMNS } from "./features/palette.js";
 
 export function formatShortcut(keys, mac) {
   const labels = mac
@@ -177,13 +178,17 @@ export class SidebarMenu {
           .when(color, el => el.child(icon(`chevron-${this.colors ? "down" : "right"}`, 11).text_color(t.dim)));
         if (item.separated) return [v_flex().flex_none().child(div().mx(7).my(4).h(1).bg(t.border)).child(row)];
         if (!color || !this.colors) return [row];
-        return [row, h_flex().h(33).px(6).gap(3).items_center().children(PALETTE.map(([token, name], j) =>
+        const swatch = ([token, name], j) =>
           h_flex().id(`swatch-${token}`).size(28).items_center().justify_center().rounded(5)
             .tooltip(name).cursor_pointer().hover(s => s.bg(t.hover))
             .when(j === this.colorAt, el => el.bg(t.selected))
             .on_click(() => this.chooseColor(token))
             .child(h_flex().size(16).items_center().justify_center().rounded(4).bg(markFill(t, token))
-              .when(token === selected, el => el.child(icon("check", 11).text_color(t.chrome))))))];
+              .when(token === selected, el => el.child(icon("check", 11).text_color(t.chrome))));
+        const starts = PALETTE.map((_, j) => j).filter(j => j % PALETTE_COLUMNS === 0);
+        return [row, v_flex().px(6).children(starts.map(start =>
+          h_flex().h(33).gap(3).items_center().children(PALETTE.slice(start, start + PALETTE_COLUMNS)
+            .map((entry, k) => swatch(entry, start + k)))))];
       }));
   }
 }

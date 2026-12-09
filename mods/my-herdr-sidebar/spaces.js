@@ -10,6 +10,7 @@ import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared,
 import { statusDots, statusDot } from "./features/status-dot.js";
 import { loadFolds, foldWorktrees, foldToggle } from "./features/worktree-fold.js";
 import { gitCounts } from "./features/git-counts.js";
+import { MORE_COLORS } from "./features/palette.js";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -66,6 +67,7 @@ async function both(a, b) {
 export const PALETTE = [
   ["ansi6", "Cyan"], ["ansi3", "Yellow"], ["ansi4", "Blue"],
   ["ansi5", "Magenta"], ["ansi2", "Green"], ["ansi1", "Red"],
+  ...MORE_COLORS,
 ];
 export const DEFAULT_COLOR = PALETTE[0][0];
 // A colored square with the space's first letter, or its leading emoji. Theme colors can be
